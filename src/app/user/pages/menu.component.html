@@ -1,0 +1,175 @@
+<!-- src/app/user/pages/menu.component.html -->
+<section class="menu-page">
+  <header class="menu-header">
+    <h1>Menú Punto Pizza</h1>
+    <p>Elige tus pizzas y acompañamientos y arma tu pedido al instante.</p>
+  </header>
+
+  <div class="menu-layout">
+    <!-- =================== CATÁLOGO =================== -->
+    <div class="menu-catalog">
+      <!-- Tabs de categorías -->
+      <div class="menu-tabs">
+        <button
+          type="button"
+          *ngFor="let cat of categorias"
+          (click)="aplicarFiltro(cat)"
+          [class.menu-tab--active]="cat === categoriaSeleccionada"
+          class="menu-tab"
+        >
+          {{ cat }}
+        </button>
+      </div>
+
+      <!-- Estados -->
+      <p *ngIf="error" class="menu-error">{{ error }}</p>
+      <p *ngIf="loading" class="menu-loading">Cargando menú...</p>
+
+      <!-- Grid de productos -->
+      <div class="menu-grid" *ngIf="!loading && !error">
+        <article
+          class="menu-card"
+          *ngFor="let p of productosFiltrados"
+        >
+          <div class="menu-card__image">
+            <img
+              [src]="p.imageUrl || 'assets/images/pizza-placeholder.jpg'"
+              [alt]="p.nombre"
+            />
+          </div>
+          <div class="menu-card__body">
+            <h3>{{ p.nombre }}</h3>
+            <p class="menu-card__description">
+              {{ p.descripcion }}
+            </p>
+            <div class="menu-card__footer">
+              <span class="menu-card__price">
+                S/ {{ p.precio | number: '1.2-2' }}
+              </span>
+              <button
+                type="button"
+                class="btn-primary"
+                (click)="agregarAlPedido(p)"
+              >
+                Agregar
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <p
+          *ngIf="productosFiltrados.length === 0 && !loading"
+          class="menu-empty"
+        >
+          No hay productos en esta categoría.
+        </p>
+      </div>
+    </div>
+
+    <!-- =================== CARRITO =================== -->
+    <aside class="menu-cart">
+      <header class="cart-header">
+        <div class="cart-title">
+          <span class="cart-icon">🧾</span>
+          <div>
+            <h2>Tu pedido</h2>
+            <p *ngIf="cartItems.length > 0; else sinItemsText">
+              {{ cartItems.length }} {{ cartItems.length === 1 ? 'producto' : 'productos' }}
+              en tu carrito
+            </p>
+            <ng-template #sinItemsText>
+              <p>Agrega productos para armar tu pedido.</p>
+            </ng-template>
+          </div>
+        </div>
+      </header>
+
+      <div *ngIf="cartItems.length === 0" class="cart-empty">
+        <p>Aún no has agregado productos.</p>
+        <p class="cart-empty__hint">
+          Toca <strong>“Agregar”</strong> en el menú para comenzar.
+        </p>
+      </div>
+
+      <ng-container *ngIf="cartItems.length > 0">
+        <ul class="cart-list">
+          <li *ngFor="let item of cartItems" class="cart-item">
+            <div class="cart-item__info">
+              <div class="cart-item__name-line">
+                <span class="cart-item__name">{{ item.nombre }}</span>
+              </div>
+              <span class="cart-item__subtotal">
+                S/ {{ (item.precio * item.cantidad) | number : '1.2-2' }}
+              </span>
+            </div>
+
+            <div class="cart-item__controls">
+              <div class="cart-qty">
+                <button
+                  type="button"
+                  class="cart-btn"
+                  (click)="decreaseQuantity(item)"
+                >
+                  −
+                </button>
+                <span class="cart-qty__value">{{ item.cantidad }}</span>
+                <button
+                  type="button"
+                  class="cart-btn"
+                  (click)="increaseQuantity(item)"
+                >
+                  +
+                </button>
+              </div>
+
+              <button
+                type="button"
+                class="cart-remove"
+                (click)="removeItem(item)"
+                title="Eliminar"
+              >
+                Eliminar
+              </button>
+            </div>
+          </li>
+        </ul>
+
+        <div class="cart-summary">
+          <div class="cart-summary__row">
+            <span>Total a pagar</span>
+            <strong>S/ {{ total | number: '1.2-2' }}</strong>
+          </div>
+          <p class="cart-summary__hint">
+            El pedido se prepara para recogerlo en el local.
+          </p>
+        </div>
+
+        <div class="cart-actions">
+          <button
+            type="button"
+            class="btn-secondary btn-secondary--ghost"
+            (click)="clearCart()"
+          >
+            Vaciar carrito
+          </button>
+          <button
+            type="button"
+            class="btn-primary btn-primary--full"
+            (click)="confirmarCompra()"
+            [disabled]="cartItems.length === 0"
+          >
+            Confirmar pedido
+          </button>
+        </div>
+
+        <div *ngIf="mensajeCompra" class="cart-success">
+          <div class="cart-success__icon">✅</div>
+          <div class="cart-success__text">
+            <strong>¡Pedido registrado!</strong>
+            <p>{{ mensajeCompra }}</p>
+          </div>
+        </div>
+      </ng-container>
+    </aside>
+  </div>
+</section>

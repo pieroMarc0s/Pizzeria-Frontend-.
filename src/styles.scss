@@ -1,0 +1,19 @@
+/* Reset básico */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+/* Fondo general de la app */
+body {
+  margin: 0;
+  background: #fff3f0; /* fondo cálido que combina con el rojo del header */
+  color: #111827;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
